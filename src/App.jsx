@@ -943,9 +943,11 @@ export default function Zenkai() {
   const TODAY = todayStr();
   const WEEK = isoWeek(new Date());
 
-  // 14-day cycle: Day 1 is whatever date is stored as the cycle start. Set it from the Workout tab.
+  // 14-day cycle, always Monday-anchored: Day 1 = Monday ... Day 7 = Sunday, Day 8 = Monday again.
+  // cycleStart is any date inside a Week A week and snaps back to that week's Monday. Flip A/B from the Train tab.
   const [cycleStart, setCycleStart] = useStored("cycleStart", TODAY);
-  const cycleIdxOn = (dateStr) => ((daysBetween(cycleStart, dateStr) % CYCLE_LEN) + CYCLE_LEN) % CYCLE_LEN;
+  const mondayOf = (dateStr) => { const d = new Date(dateStr + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return fmtDate(d); };
+  const cycleIdxOn = (dateStr) => ((daysBetween(mondayOf(cycleStart), dateStr) % CYCLE_LEN) + CYCLE_LEN) % CYCLE_LEN;
   const todayCycleIdx = cycleIdxOn(TODAY);
 
   const [tab, setTab] = useState("today");
@@ -1026,22 +1028,21 @@ export default function Zenkai() {
   const tTot = calcDay(meals[T]);
   const rTot = calcDay(meals[R]);
   const sTot = calcDay(meals[S]);
-  // 14 is a multiple of 7, so every cycle day always lands on the same calendar weekday.
-  const homeIdxFor = (i) => (((todayWDIdx + i - todayCycleIdx) % 7) + 7) % 7;
-  const dayAt = (i, wd) => {
-    const base = cycleDays[i], h = homeDays[wd];
+  // Cycle Day 1 is always a Monday, so day i takes the original Mon-Sun home workout number i % 7.
+  const dayAt = (i) => {
+    const base = cycleDays[i], h = homeDays[i % 7];
     const am = base.exercises.filter(e => e.s === AM), pm = base.exercises.filter(e => e.s === PM);
     const hm = h.exercises.filter(e => !e.name.startsWith("Phase")).map(e => ({ ...e, s:"HM" }));
     return { ...base, exercises:[...am, ...hm, ...pm], mobilityPhases:h.mobilityPhases, circuitNote:h.circuitNote,
       homeLabel:h.day + ": " + h.type, nutrition:base.nutrition + " " + h.nutrition, suppNote:base.suppNote + " " + h.suppNote,
       muscleGroups:[...new Set([...base.muscleGroups, ...h.muscleGroups])] };
   };
-  const wDay = dayAt(activeWD, homeIdxFor(activeWD));
+  const wDay = dayAt(activeWD);
   const hDay = hairDays[activeHD];
   const sDay = skinDays[activeSD];
 
   // ── today's raw counts ──
-  const todayWD = dayAt(todayCycleIdx, todayWDIdx);
+  const todayWD = dayAt(todayCycleIdx);
   const todayMeals = meals[todayMealKey];
   const todaySuppBlocks = suppByDay[todayAbbr];
   const totalSuppsToday = todaySuppBlocks.reduce((a, b) => a + b.supps.length, 0);
@@ -1138,7 +1139,7 @@ export default function Zenkai() {
     const gap = Math.max(1, daysBetween(lastDate, TODAY));
     const pj = new Date(lastDate + "T12:00:00").getDay();
     const pAbbr = ABBR[pj];
-    const pWD = dayAt(cycleIdxOn(lastDate), (pj + 6) % 7);
+    const pWD = dayAt(cycleIdxOn(lastDate));
     const pMeals = meals[pj === 0 ? S : T];
     const pSuppTotal = suppByDay[pAbbr].reduce((a, b) => a + b.supps.length, 0);
     const pSuppDone = Object.entries(suppChecked).filter(([k, v]) => v && k.indexOf(pAbbr + "-") === 0).length;
@@ -1211,10 +1212,10 @@ export default function Zenkai() {
   const allSessionOn = (sess) => setExChecked(p => {
     const n = { ...p }; todayWD.exercises.forEach((e,i) => { if (!sess || e.s === sess) n[todayWD.id+"-"+i] = true; }); return n;
   });
-  // "Today is Day N": moves the cycle start so today lands on Day N (0-13).
-  const setTodayAsCycleDay = (n) => {
-    const d = new Date(); d.setDate(d.getDate() - n);
-    setCycleStart(fmtDate(d)); setActiveWD(n);
+  // Which week of the cycle this calendar week is: 0 = Week A (Forge), 1 = Week B (Sculpt). Day 1 is always a Monday.
+  const setThisWeek = (w) => {
+    const d = new Date(mondayOf(TODAY) + "T12:00:00"); d.setDate(d.getDate() - 7 * w);
+    setCycleStart(fmtDate(d)); setActiveWD(todayWDIdx + 7 * w);
   };
   const allDodOn = () => setDodChecked(p => {
     const n = { ...p }; todayWD.doOrDie.forEach((_,i) => { n[i] = true; }); return n;
@@ -1997,10 +1998,11 @@ export default function Zenkai() {
               </div>
             ))}
             <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:18, fontSize:9, color:P["484A4C"], fontFamily:"monospace" }}>
-              <span>● = TODAY (DAY {todayCycleIdx+1} OF 14). CYCLE STARTED {cycleStart}. SET TODAY AS:</span>
-              <select value={todayCycleIdx} onChange={e=>setTodayAsCycleDay(Number(e.target.value))} style={{ background:P["0B0C0E"], color:P["9A9890"], border:`1px solid ${P["161719"]}`, borderRadius:4, padding:"3px 6px", fontSize:10, fontFamily:"monospace" }}>
-                {cycleDays.map((d,i)=><option key={d.id} value={i}>{d.day} · {d.tag}</option>)}
-              </select>
+              <span>● = TODAY (DAY {todayCycleIdx+1} OF 14). DAY 1 IS ALWAYS MONDAY. THIS WEEK IS:</span>
+              {[["A · FORGE",0],["B · SCULPT",1]].map(([lbl,w])=>{
+                const on = (todayCycleIdx >= 7) === (w === 1);
+                return <button key={lbl} onClick={()=>setThisWeek(w)} style={{ padding:"4px 10px", borderRadius:4, border:`1px solid ${on?CRIMSON+"60":P["161719"]}`, background:on?CRIMSON+"14":P["0B0C0E"], color:on?CRIMSON:P["484A4C"], fontSize:9, cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>{lbl}</button>;
+              })}
             </div>
             <div style={{ border:`1px solid ${wDay.color}30`, borderRadius:8, overflow:"hidden" }}>
               <div style={{ padding:"18px 20px", background:wDay.color+"10", borderBottom:`1px solid ${wDay.color}18` }}>
