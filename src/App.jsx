@@ -169,9 +169,106 @@ const PL = {
 
 const DOD = ["100 Reverse Plank","100 Rear Delt Flys","100 Reverse Nordics","100 Side Plank Reach","100 Pistol Squats","Nordic Ham Curls 3×8 (slow neg)","100 Neck Curls/Ext","100 Reverse Curls","100 Ab Wheel","100 Curls (var)","100 Hip Bridges","100 Leg Raises","100 Tricep Ext","100 Flys","Standard PU × 30","100 Pike PU","Close-Grip PU × 25","Decline PU × 25","Explosive PU × 20","Diamond PU × 20","Incline PU × 20","Wide PU × 20","Incline sm × 20","Archer PU × 20","Tempo PU × 20","Pseudo Planche × 20","Close-Grip PU × 20"];
 
+// ─── ORIGINAL HOME WORKOUTS (Mon-Sun) ───
+// Kept as they were. Each calendar weekday's workout runs as a home block on top of that day's cycle session.
+const homeDays = [
+  { day:"Monday",type:"Upper Body Max Strength",emoji:"💪",color:"#B84040",tag:"STRENGTH",
+    doOrDie:DOD,
+    exercises:[{name:"Weighted Pull-Ups (or Backpack Pull-Ups)",sets:5,reps:"10",rest:"3 min",focus:"Back width + bicep"},{name:"Weighted Dips (or Chair Dips + Weight)",sets:5,reps:"10",rest:"2–3 min",focus:"Chest + tricep"},{name:"Overhead Press (DBs / Barbell)",sets:5,reps:"10",rest:"2–3 min",focus:"Shoulders"},{name:"One-Arm DB Row",sets:5,reps:"10/arm",rest:"2 min",focus:"Mid-back"},{name:"Hanging Knee / Leg Raises",sets:5,reps:"25",rest:"1 min",focus:"Core + hips"},{name:"Farmer Carries (Heavy DBs / Bags)",sets:5,reps:"40 sec",rest:"1 min",focus:"Grip + traps + core"},{name:"Bench Press (heavy)",sets:5,reps:"10",rest:"2 min",focus:"Chest max strength"},{name:"Close-Grip Bench (heavy)",sets:5,reps:"10",rest:"2 min",focus:"Tricep strength + inner chest"}],
+    nutrition:"Highest carb day. Banana + full rice + sweet potato.",
+    suppNote:"Full pre-workout + creatine. Post-workout whey within 30 min.",
+    muscleGroups:["Chest","Back","Shoulders","Triceps","Biceps","Core"] },
+  { day:"Tuesday",type:"Lower Body Strength & Power",emoji:"🦵",color:"#C8943A",tag:"POWER",
+    doOrDie:DOD, dodHalf:true,
+    exercises:[{name:"Back Squat (DB Goblet if no rack)",sets:5,reps:"10",rest:"3 min",focus:"Quad + glute"},{name:"Romanian Deadlift (DBs or Barbell)",sets:5,reps:"10",rest:"2–3 min",focus:"Posterior chain"},{name:"Bulgarian Split Squat",sets:5,reps:"10/leg",rest:"2 min",focus:"Unilateral balance"},{name:"Hip Thrusts (Weighted)",sets:5,reps:"10",rest:"2 min",focus:"Glute strength"},{name:"Box Jumps / Step-Ups",sets:5,reps:"10",rest:"1–2 min",focus:"Explosive power"},{name:"Bench Press (volume)",sets:5,reps:"15",rest:"3 min",focus:"Chest volume"},{name:"Barbell / DB Row (volume)",sets:5,reps:"15",rest:"2 min",focus:"Pull volume — balances weekly press:pull ratio"},{name:"Standing Calf Raises",sets:3,reps:"20",rest:"45 sec",focus:"Direct calf volume"}],
+    nutrition:"High carb. Full sweet potato + banana.",
+    suppNote:"Full electrolyte mix. Creatine demand highest on leg days.",
+    muscleGroups:["Quads","Hamstrings","Glutes","Calves","Back (volume)","Chest (volume)"] },
+  { day:"Wednesday",type:"Tactical Conditioning",emoji:"🔥",color:"#3A8F5C",tag:"CONDITIONING",
+    doOrDie:[],
+    exercises:[{name:"Burpees",sets:5,reps:"20",rest:"In circuit",focus:"Full body metabolic conditioning"},{name:"Push-Ups (Wide / Close mix)",sets:5,reps:"25",rest:"In circuit",focus:"Chest + tricep endurance"},{name:"Pull-Ups (Assisted if needed)",sets:5,reps:"15",rest:"In circuit",focus:"Back + bicep endurance"},{name:"Walking Lunges (Weighted optional)",sets:5,reps:"30",rest:"In circuit",focus:"Quad + glute"},{name:"200m Sprint / High-Knee Run",sets:5,reps:"1",rest:"2 min between rounds",focus:"Cardiovascular + lactate threshold"}],
+    circuitNote:"5 Rounds · Operator Circuit. 2 min rest between rounds only.",
+    nutrition:"Moderate carb. Hydration focus.",
+    suppNote:"Standard stack. Beet root for cardio output.",
+    muscleGroups:["Full Body","Cardiovascular","Metabolic"] },
+  { day:"Thursday",type:"Upper Body Hypertrophy",emoji:"📈",color:"#4A72D4",tag:"HYPERTROPHY",
+    doOrDie:DOD,
+    exercises:[{name:"Incline DB Bench Press",sets:5,reps:"10",rest:"90 sec",focus:"Upper chest hypertrophy"},{name:"Pull-Ups / Chin-Ups",sets:5,reps:"15 / AMRAP",rest:"2 min",focus:"Back + bicep vol"},{name:"Ring / Chair Dips",sets:5,reps:"10",rest:"2 min",focus:"Chest + tricep hyp"},{name:"Face Pulls / Band Pull-Aparts",sets:5,reps:"15",rest:"1 min",focus:"Rear delt health"},{name:"Hammer Curls",sets:5,reps:"15",rest:"1 min",focus:"Brachialis"},{name:"Lateral Raises",sets:5,reps:"15",rest:"1 min",focus:"Medial delt"},{name:"Speed Bench (explosive)",sets:8,reps:"5",rest:"1 min",focus:"Rate of force"},{name:"Spoto Press (3 sec hold)",sets:5,reps:"5",rest:"1 min",focus:"Bottom position strength"}],
+    nutrition:"High carb — glycogen for volume work.",
+    suppNote:"Creatine valuable for speed bench sets.",
+    muscleGroups:["Upper Chest","Back","Rear Delts","Biceps","Lateral Delts","Triceps"] },
+  { day:"Friday",type:"Lower Body Power & Posterior Chain",emoji:"⚡",color:"#6B4FBB",tag:"POSTERIOR",
+    doOrDie:DOD, dodHalf:true,
+    exercises:[{name:"Front Squat (DB Goblet or Barbell)",sets:5,reps:"10",rest:"3 min",focus:"Quad dominance + core stability"},{name:"Romanian Deadlift",sets:5,reps:"10",rest:"2–3 min",focus:"Hamstring + glute stretch strength"},{name:"Hip Thrusts",sets:5,reps:"10",rest:"2 min",focus:"Glute activation + posterior power"},{name:"Broad Jumps / Step Jumps",sets:5,reps:"10",rest:"1–2 min",focus:"Horizontal power"},{name:"Farmer Carries",sets:5,reps:"40 sec",rest:"1 min",focus:"Grip + traps"},{name:"Paused Bench (5 sec hold)",sets:5,reps:"5",rest:"1 min",focus:"Eccentric control"},{name:"Press (no shoulder extension)",sets:5,reps:"5",rest:"1 min",focus:"Shoulder joint health"},{name:"Standing Calf Raises",sets:3,reps:"20",rest:"45 sec",focus:"Direct calf volume — second weekly dose"}],
+    nutrition:"High carb — last high-carb day of the week.",
+    suppNote:"Magnesium at 8:30 PM — supports weekend recovery.",
+    muscleGroups:["Quads","Hamstrings","Glutes","Posterior Chain","Grip","Shoulders"] },
+  { day:"Saturday",type:"Full-Body Operator Circuit",emoji:"🎖️",color:"#B84040",tag:"OPERATOR",
+    doOrDie:[],
+    exercises:[{name:"400m Run / Stair Run",sets:5,reps:"1",rest:"In circuit",focus:"Aerobic + legs"},{name:"Burpees",sets:5,reps:"20",rest:"In circuit",focus:"Full body explosive"},{name:"Pull-Ups",sets:5,reps:"15",rest:"In circuit",focus:"Back + bicep endurance"},{name:"Goblet Squats",sets:5,reps:"20",rest:"In circuit",focus:"Quad + glute"},{name:"Kettlebell / DB Swings",sets:5,reps:"20",rest:"In circuit",focus:"Hip hinge power"},{name:"40m Weighted Carry",sets:5,reps:"1",rest:"2 min between rounds",focus:"Loaded carry"}],
+    circuitNote:"5 Rounds · Full-Body Operator Circuit. 2 min rest between rounds.",
+    nutrition:"Highest aerobic demand — full carb portions.",
+    suppNote:"Beet root + maca potent for the 400m run sets.",
+    muscleGroups:["Full Body","Cardiovascular","Grip","Core","Posterior Chain"] },
+  { day:"Sunday",type:"Full-Body Mobility Protocol",emoji:"🧘",color:"#3A8F5C",tag:"RECOVERY",
+    doOrDie:[],
+    mobilityPhases:[
+      { phase:"PHASE 1", label:"Spine + Thoracic", duration:"6 min", color:"#3A8F5C", emoji:"🌀",
+        movements:[
+          {name:"Cat-Cow",sets:"2",reps:"10 slow cycles",rest:"—",focus:"Segmental spinal mobilization",instruction:"All fours. Exhale: arch back, tuck chin. Inhale: drop belly, lift chest.",note:null},
+          {name:"Thoracic Rotation (Seated)",sets:"2",reps:"8 each side",rest:"—",focus:"Upper back rotation",instruction:"Sit cross-legged, hands behind head. Rotate upper body only, hips still.",note:null},
+          {name:"Thread the Needle",sets:"2",reps:"6 each side, 3 sec hold",rest:"—",focus:"Thoracic + shoulder rotation",instruction:"All fours. Thread one arm under body. Shoulder drops to floor. Hold.",note:"Push floor with top hand for deeper rotation."},
+          {name:"Spinal Wave (Standing)",sets:"2",reps:"8",rest:"—",focus:"Full spinal articulation",instruction:"Standing. Tuck chin, roll down vertebra by vertebra to floor. Roll back up.",note:"Soft knee bend if hamstrings are tight."},
+        ]},
+      { phase:"PHASE 2", label:"Hips + Hip Flexors", duration:"6 min", color:"#C8943A", emoji:"🦵",
+        movements:[
+          {name:"90/90 Hip Switch",sets:"2",reps:"6 switches each direction",rest:"—",focus:"Hip internal + external rotation",instruction:"Both legs 90°. Rotate sides by lifting both legs. Tall spine.",note:"Best hip mobility movement — hits internal + external rotation."},
+          {name:"Deep Squat Hold",sets:"3",reps:"45 sec hold",rest:"15 sec",focus:"Hip flexor + groin + ankle mobility",instruction:"Full squat, elbows push knees out, chest tall.",note:"Elevate heels if ankles too tight."},
+          {name:"Couch Stretch",sets:"2",reps:"60 sec each side",rest:"15 sec",focus:"Hip flexor + quad lengthening",instruction:"Back knee on floor, back foot on wall. Squeeze glute. Tall torso.",note:"Best hip flexor stretch. Critical after training."},
+          {name:"Hip CARs (Controlled Articular Rotations)",sets:"1",reps:"5 full circles each side",rest:"—",focus:"Full hip joint lubrication",instruction:"Hold wall. Knee to 90°. Trace largest possible circle. Zero momentum.",note:"CARs lubricate the joint. 5–8 sec per circle."},
+        ]},
+      { phase:"PHASE 3", label:"Hamstrings + Posterior Chain", duration:"6 min", color:"#6B4FBB", emoji:"🔗",
+        movements:[
+          {name:"PNF Hamstring Stretch",sets:"2",reps:"3 rounds each side",rest:"—",focus:"Hamstring length + neural release",instruction:"On back. Lift leg, pull to chest. Contract hamstring 5 sec, relax, pull deeper. 3×.",note:"PNF is 2× more effective than static. Contract-relax-deepen."},
+          {name:"World's Greatest Stretch",sets:"2",reps:"5 each side",rest:"—",focus:"Hip flexor + thoracic + hamstring integration",instruction:"Lunge. Same-side hand floor. Rotate top arm to ceiling. Straighten back leg, fold forward.",note:"Best full-body mobility movement."},
+          {name:"Seated Forward Fold",sets:"2",reps:"60 sec hold",rest:"—",focus:"Hamstring + lower back",instruction:"Legs extended, reach toward feet. Flex feet. Let gravity work.",note:"Each exhale, sink 1% deeper."},
+          {name:"Glute Figure-4 Stretch",sets:"2",reps:"45 sec each side",rest:"—",focus:"Piriformis + deep glute",instruction:"On back. Ankle over opposite knee. Pull both legs to chest.",note:"Releases piriformis — prevents sciatic compression."},
+        ]},
+      { phase:"PHASE 4", label:"Shoulders + Chest", duration:"6 min", color:"#B84040", emoji:"🏹",
+        movements:[
+          {name:"Shoulder CARs",sets:"1",reps:"5 full circles each arm",rest:"—",focus:"Full shoulder joint lubrication",instruction:"Scapula locked, arm only. Trace largest circle. Zero compensation.",note:"Best shoulder prehab. Do before pressing."},
+          {name:"Doorframe / Wall Chest Opener",sets:"2",reps:"45 sec each side",rest:"—",focus:"Pectoral + anterior shoulder stretch",instruction:"Arm at 90° in doorframe. Rotate body away. Hold.",note:"Critical after bench days. Opens anterior capsule."},
+          {name:"Sleeper Stretch",sets:"2",reps:"45 sec each side",rest:"—",focus:"Posterior shoulder capsule",instruction:"Lie on side. Elbow 90°. Top hand presses wrist to floor.",note:"Tightest part of shoulder in most lifters."},
+          {name:"Cross-Body Shoulder Stretch + Circles",sets:"2",reps:"30 sec stretch + 10 circles each arm",rest:"—",focus:"Deltoid + rotator cuff",instruction:"Pull arm across chest 30 sec. Then large arm circles forward + back.",note:null},
+        ]},
+      { phase:"PHASE 5", label:"Ankles + Full Integration", duration:"6 min", color:"#4A72D4", emoji:"🌊",
+        movements:[
+          {name:"Ankle CARs",sets:"1",reps:"8 full circles each ankle",rest:"—",focus:"Full ankle joint lubrication",instruction:"Lift foot. Trace largest possible circle. Slow and controlled.",note:"Ankle mobility affects squat depth + knee health."},
+          {name:"Kneeling Ankle Dorsiflexion",sets:"2",reps:"10 each side",rest:"—",focus:"Ankle dorsiflexion range",instruction:"Half-kneeling. Drive knee forward over pinky toe, heel down. 3 sec hold.",note:"Every cm gained improves squat depth."},
+          {name:"Deep Squat Heel Raise to Hold",sets:"2",reps:"10 raises + 30 sec hold",rest:"—",focus:"Ankle + hip integration",instruction:"Full squat. Rise to tiptoes 10×. Hold squat 30 sec.",note:"Integrates ankle + hip + spine."},
+          {name:"Full-Body Integration Flow",sets:"1",reps:"3 min continuous",rest:"—",focus:"Full system reset",instruction:"Move freely through tight areas. No structure. Follow what your body wants.",note:"Nervous system integrates everything here."},
+        ]},
+    ],
+    exercises:[
+      {name:"Phase 1 — Spine + Thoracic",sets:"—",reps:"6 min",rest:"—",focus:"Cat-cow · Thoracic rotation · Thread the needle · Spinal wave"},
+      {name:"Phase 2 — Hips + Hip Flexors",sets:"—",reps:"6 min",rest:"—",focus:"90/90 switch · Deep squat hold · Couch stretch · Hip CARs"},
+      {name:"Phase 3 — Hamstrings + Posterior Chain",sets:"—",reps:"6 min",rest:"—",focus:"PNF hamstring · World's greatest stretch · Forward fold · Figure-4"},
+      {name:"Phase 4 — Shoulders + Chest",sets:"—",reps:"6 min",rest:"—",focus:"Shoulder CARs · Chest opener · Sleeper stretch · Cross-body"},
+      {name:"Phase 5 — Ankles + Integration",sets:"—",reps:"6 min",rest:"—",focus:"Ankle CARs · Dorsiflexion · Deep squat flow · Free movement"},
+      {name:"Full-Body Stretching / Yoga Flow",sets:1,reps:"60 min",rest:"—",focus:"Fascia release"},
+      {name:"Band Shoulder & Rotator Cuff Work",sets:3,reps:"15–20/direction",rest:"30 sec",focus:"Rotator cuff"},
+      {name:"Plank Variations",sets:4,reps:"60 sec each",rest:"30 sec",focus:"Core stability"},
+      {name:"Optional Light Swim or Walk",sets:1,reps:"20–30 min",rest:"—",focus:"Active recovery"},
+    ],
+    nutrition:"Rest day macros. Lowest carbs.",
+    suppNote:"Skip Pre-Workout. Casein + Magnesium at 8:30 PM.",
+    muscleGroups:["Spine","Hips","Hamstrings","Shoulders","Ankles","Full Body"] },
+];
+
 // ─── 14-DAY SPARTAN SPLIT ───
 // Two sessions a day: AM at home, PM in the gym. Day 1 starts the cycle, Day 14 ends it, then it repeats.
-// Replaces the old Mon-Sun weekDays. Exercise prescriptions come straight from the 14-Day Spartan Split doc.
+// Replaces the old Mon-Sun weekDays. Do or Die (the 27-item home circuit) runs on every training morning:
+// full volume on D2/3/6/8/9/12, half volume on lower-body days (1/5/10/13) and interval days (4/11), off on D7/D14. Exercise prescriptions come straight from the 14-Day Spartan Split doc.
 const CYCLE_LEN = 14;
 const AM = "AM", PM = "PM";
 const SESSION_LABEL = { AM:"☀ MORNING · HOME", PM:"🌙 NIGHT · GYM" };
@@ -197,7 +294,7 @@ const C = { lower:"#C8943A", push:"#B84040", pull:"#4A72D4", upper:"#3A8F5C", ar
 
 const cycleDays = [
   // ═══ WEEK A · FORGE: heavy compounds at 4-6 reps ═══
-  { id:"D1", day:"Day 1", wk:"FORGE", type:"Lower A", emoji:"🦵", color:C.lower, tag:"LOWER A", doOrDie:[],
+  { id:"D1", day:"Day 1", wk:"FORGE", type:"Lower A", emoji:"🦵", color:C.lower, tag:"LOWER A", doOrDie:DOD, dodHalf:true,
     am:"Prime: mobility, 20-25 min", pm:"Heavy squat, quads, seated curls, calves",
     exercises:[PRIME,
       x(PM,"Back squat",4,"4-6","3 min","Heavy anchor, 2 reps in reserve"),
@@ -208,7 +305,7 @@ const cycleDays = [
       x(PM,"Tibialis raise",3,"15-25","60 sec","Shins fire the ankle against your calves")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Quads","Hamstrings","Calves","Tibialis","Glutes"] },
 
-  { id:"D2", day:"Day 2", wk:"FORGE", type:"Push A", emoji:"💪", color:C.push, tag:"PUSH A", doOrDie:[],
+  { id:"D2", day:"Day 2", wk:"FORGE", type:"Push A", emoji:"💪", color:C.push, tag:"PUSH A", doOrDie:DOD,
     am:"Base: Zone 2, 40 min", pm:"Heavy bench and overhead press, lateral raises",
     exercises:[...BASE,
       x(PM,"Cuff warm-up (external rotation)",2,"15","60 sec","Done first, light, before pressing"),
@@ -220,7 +317,7 @@ const cycleDays = [
       x(PM,"Triceps pressdown",2,"12-15","60-90 sec","Last set to failure")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Chest","Front delts","Side delts","Triceps","Rotator cuff","Cardio base"] },
 
-  { id:"D3", day:"Day 3", wk:"FORGE", type:"Pull A", emoji:"🧗", color:C.pull, tag:"PULL A", doOrDie:[],
+  { id:"D3", day:"Day 3", wk:"FORGE", type:"Pull A", emoji:"🧗", color:C.pull, tag:"PULL A", doOrDie:DOD,
     am:"Prime: mobility, 20-25 min", pm:"Weighted pull-ups, T-bar row, rear delts, biceps",
     exercises:[PRIME,
       x(PM,"Weighted pull-up",4,"4-6","3 min","Dead hang to chin over bar"),
@@ -231,7 +328,7 @@ const cycleDays = [
       x(PM,"Cross-body hammer curl",3,"10-12","60-90 sec","Brachialis and forearm")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Lats","Mid back","Rear delts","Biceps","Brachialis"] },
 
-  { id:"D4", day:"Day 4", wk:"FORGE", type:"Armor A + Intervals", emoji:"🛡️", color:C.armor, tag:"ARMOR A", doOrDie:[],
+  { id:"D4", day:"Day 4", wk:"FORGE", type:"Armor A + Intervals", emoji:"🛡️", color:C.armor, tag:"ARMOR A", doOrDie:DOD, dodHalf:true,
     am:"Core, neck, cuff, serratus, grip", pm:"Cable crunch, farmer carry, 4 x 4 min intervals",
     exercises:[
       x(AM,"Hanging leg raise",3,"8-15","60-90 sec","Pull-up bar, no swing, curl the pelvis up"),
@@ -245,7 +342,7 @@ const cycleDays = [
       x(PM,"Intervals: 4 x 4 min on the bike",4,"4 min at 90-95% max HR","3 min easy","10 min warm-up first. Easy rounds at about 70% max HR")],
     nutrition:NUT_INT, suppNote:SUPP, muscleGroups:["Abs","Obliques","Neck","Rotator cuff","Serratus","Grip","Cardio"] },
 
-  { id:"D5", day:"Day 5", wk:"FORGE", type:"Lower B", emoji:"🦵", color:C.lower, tag:"LOWER B", doOrDie:[],
+  { id:"D5", day:"Day 5", wk:"FORGE", type:"Lower B", emoji:"🦵", color:C.lower, tag:"LOWER B", doOrDie:DOD, dodHalf:true,
     am:"Prime: mobility, 20-25 min", pm:"Deadlift, hip thrust, Nordic curls",
     exercises:[PRIME,
       x(PM,"Deadlift",3,"3-5","3 min","Heavy anchor, 2 reps in reserve, reset each rep"),
@@ -257,7 +354,7 @@ const cycleDays = [
       x(PM,"Tibialis raise",2,"15-25","60 sec","")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Hamstrings","Glutes","Glute med","Quads","Erectors","Soleus"] },
 
-  { id:"D6", day:"Day 6", wk:"FORGE", type:"Upper A", emoji:"🏋️", color:C.upper, tag:"UPPER A", doOrDie:[],
+  { id:"D6", day:"Day 6", wk:"FORGE", type:"Upper A", emoji:"🏋️", color:C.upper, tag:"UPPER A", doOrDie:DOD,
     am:"Base: Zone 2, 40 min", pm:"Dips, rows, delts, arms, shrugs",
     exercises:[...BASE,
       x(PM,"Weighted dip",3,"6-10","2 min","Lean forward for chest"),
@@ -276,7 +373,7 @@ const cycleDays = [
     nutrition:NUT_REC, suppNote:SUPP, muscleGroups:["Cardio","Hips","Hamstrings","Thoracic spine","Neck"] },
 
   // ═══ WEEK B · SCULPT: 6-15 reps, a stretched-position lift for each muscle ═══
-  { id:"D8", day:"Day 8", wk:"SCULPT", type:"Pull B", emoji:"🧗", color:C.pull, tag:"PULL B", doOrDie:[],
+  { id:"D8", day:"Day 8", wk:"SCULPT", type:"Pull B", emoji:"🧗", color:C.pull, tag:"PULL B", doOrDie:DOD,
     am:"Prime: mobility, 20-25 min", pm:"Lat width, rear delts, preacher curls",
     exercises:[PRIME,
       x(PM,"Wide-grip lat pulldown",3,"8-12","2 min","Drive elbows down, not hands"),
@@ -288,7 +385,7 @@ const cycleDays = [
       x(PM,"Prone Y-raise",4,"12-15","60-90 sec","Lower traps, light dumbbells or none")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Lats","Mid back","Rear delts","Biceps","Forearms","Lower traps"] },
 
-  { id:"D9", day:"Day 9", wk:"SCULPT", type:"Push B", emoji:"💪", color:C.push, tag:"PUSH B", doOrDie:[],
+  { id:"D9", day:"Day 9", wk:"SCULPT", type:"Push B", emoji:"💪", color:C.push, tag:"PUSH B", doOrDie:DOD,
     am:"Base: Zone 2, 40 min", pm:"Incline press, shoulder press, triceps",
     exercises:[...BASE,
       x(PM,"Cuff warm-up (external rotation)",2,"15","60 sec","Light, first"),
@@ -301,7 +398,7 @@ const cycleDays = [
       x(PM,"Weighted decline crunch",3,"10-15","60-90 sec","")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Upper chest","Front delts","Side delts","Triceps","Abs","Rotator cuff"] },
 
-  { id:"D10", day:"Day 10", wk:"SCULPT", type:"Lower C", emoji:"🦵", color:C.lower, tag:"LOWER C", doOrDie:[],
+  { id:"D10", day:"Day 10", wk:"SCULPT", type:"Lower C", emoji:"🦵", color:C.lower, tag:"LOWER C", doOrDie:DOD, dodHalf:true,
     am:"Prime: mobility, 20-25 min", pm:"Hack squat, Romanian deadlift, lunges",
     exercises:[PRIME,
       x(PM,"Hack squat",4,"8-12","2 min","Deep, heels flat"),
@@ -313,7 +410,7 @@ const cycleDays = [
       x(PM,"Tibialis raise",3,"15-25","60 sec","")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Quads","Hamstrings","Glutes","Adductors","Calves","Tibialis"] },
 
-  { id:"D11", day:"Day 11", wk:"SCULPT", type:"Armor B + Intervals", emoji:"🛡️", color:C.armor, tag:"ARMOR B", doOrDie:[],
+  { id:"D11", day:"Day 11", wk:"SCULPT", type:"Armor B + Intervals", emoji:"🛡️", color:C.armor, tag:"ARMOR B", doOrDie:DOD, dodHalf:true,
     am:"Core, neck, grip, adductors, lower traps", pm:"Suitcase carry, serratus punch, 15/15 intervals",
     exercises:[
       x(AM,"Copenhagen plank",3,"20-30 s/side","60 sec","Bench or box, adductors, the groin injury preventer"),
@@ -328,7 +425,7 @@ const cycleDays = [
       x(PM,"Intervals: 15/15 on the ski erg or rower",3,"about 8 min per block","3 min easy","15 s hard at 90-95% max HR, 15 s easy at about 70%. 3 min easy between blocks")],
     nutrition:NUT_INT, suppNote:SUPP, muscleGroups:["Abs","Obliques","Adductors","Neck","Lower traps","Forearms","Serratus","Cardio"] },
 
-  { id:"D12", day:"Day 12", wk:"SCULPT", type:"Upper B", emoji:"🏋️", color:C.upper, tag:"UPPER B", doOrDie:[],
+  { id:"D12", day:"Day 12", wk:"SCULPT", type:"Upper B", emoji:"🏋️", color:C.upper, tag:"UPPER B", doOrDie:DOD,
     am:"Base: Zone 2, 40 min", pm:"Chin-ups, machines, arms, shrugs",
     exercises:[...BASE,
       x(PM,"Machine chest press",3,"10-12","2 min","Last set to failure, safe without a spotter"),
@@ -341,7 +438,7 @@ const cycleDays = [
       x(PM,"Standing calf raise",3,"10-15","60-90 sec","")],
     nutrition:NUT_LIFT, suppNote:SUPP, muscleGroups:["Chest","Lats","Side delts","Rear delts","Triceps","Biceps","Upper traps"] },
 
-  { id:"D13", day:"Day 13", wk:"SCULPT", type:"Lower D", emoji:"🦵", color:C.lower, tag:"LOWER D", doOrDie:[],
+  { id:"D13", day:"Day 13", wk:"SCULPT", type:"Lower D", emoji:"🦵", color:C.lower, tag:"LOWER D", doOrDie:DOD, dodHalf:true,
     am:"Prime: mobility, 20-25 min", pm:"Box jumps, hip thrust, single-leg work, Nordics",
     exercises:[PRIME,
       x(PM,"Box jump",4,"4","2 min","First, while fresh. Jump up, step down"),
@@ -929,12 +1026,22 @@ export default function Zenkai() {
   const tTot = calcDay(meals[T]);
   const rTot = calcDay(meals[R]);
   const sTot = calcDay(meals[S]);
-  const wDay = cycleDays[activeWD];
+  // 14 is a multiple of 7, so every cycle day always lands on the same calendar weekday.
+  const homeIdxFor = (i) => (((todayWDIdx + i - todayCycleIdx) % 7) + 7) % 7;
+  const dayAt = (i, wd) => {
+    const base = cycleDays[i], h = homeDays[wd];
+    const am = base.exercises.filter(e => e.s === AM), pm = base.exercises.filter(e => e.s === PM);
+    const hm = h.exercises.filter(e => !e.name.startsWith("Phase")).map(e => ({ ...e, s:"HM" }));
+    return { ...base, exercises:[...am, ...hm, ...pm], mobilityPhases:h.mobilityPhases, circuitNote:h.circuitNote,
+      homeLabel:h.day + ": " + h.type, nutrition:base.nutrition + " " + h.nutrition, suppNote:base.suppNote + " " + h.suppNote,
+      muscleGroups:[...new Set([...base.muscleGroups, ...h.muscleGroups])] };
+  };
+  const wDay = dayAt(activeWD, homeIdxFor(activeWD));
   const hDay = hairDays[activeHD];
   const sDay = skinDays[activeSD];
 
   // ── today's raw counts ──
-  const todayWD = cycleDays[todayCycleIdx];
+  const todayWD = dayAt(todayCycleIdx, todayWDIdx);
   const todayMeals = meals[todayMealKey];
   const todaySuppBlocks = suppByDay[todayAbbr];
   const totalSuppsToday = todaySuppBlocks.reduce((a, b) => a + b.supps.length, 0);
@@ -1031,7 +1138,7 @@ export default function Zenkai() {
     const gap = Math.max(1, daysBetween(lastDate, TODAY));
     const pj = new Date(lastDate + "T12:00:00").getDay();
     const pAbbr = ABBR[pj];
-    const pWD = cycleDays[cycleIdxOn(lastDate)];
+    const pWD = dayAt(cycleIdxOn(lastDate), (pj + 6) % 7);
     const pMeals = meals[pj === 0 ? S : T];
     const pSuppTotal = suppByDay[pAbbr].reduce((a, b) => a + b.supps.length, 0);
     const pSuppDone = Object.entries(suppChecked).filter(([k, v]) => v && k.indexOf(pAbbr + "-") === 0).length;
@@ -1409,7 +1516,7 @@ export default function Zenkai() {
                 <div>
                   <div style={{ fontSize:8, color:todayWD.color, fontFamily:"monospace", letterSpacing:"0.14em", marginBottom:2 }}>TODAY'S SESSION{todayWD.dodHalf?" · DOD HALF VOLUME":""}</div>
                   <div style={{ fontSize:13, color:P["EAE8E2"], marginBottom:5 }}>{todayWD.emoji} {todayWD.type}</div>
-                  <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>☀ AM home: {todayWD.am}</div>
+                  <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>☀ AM home: {todayWD.am}{todayWD.doOrDie.length>0 ? " + Do or Die" + (todayWD.dodHalf ? " (half)" : "") : ""}{" + " + todayWD.homeLabel}</div>
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>🌙 PM gym: {todayWD.pm}</div>
                 </div>
                 <span style={{ color:todayWD.color, fontSize:16 }}>→</span>
@@ -1906,8 +2013,8 @@ export default function Zenkai() {
                   <div style={{ marginBottom:18 }}>
                     <button onClick={()=>setShowDOD(!showDOD)} style={{ width:"100%", padding:"11px 14px", background:P["0E0F11"], border:`1px solid ${Object.values(dodChecked).filter(Boolean).length===DOD.length?CRIMSON+"60":P["1A1C1E"]}`, boxShadow:Object.values(dodChecked).filter(Boolean).length===DOD.length?`0 0 14px ${CRIMSON}28`:"none", borderRadius:6, cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:showDOD?8:0, transition:"all 0.3s" }}>
                       <div style={{ textAlign:"left" }}>
-                        <div style={{ fontSize:9, color:CRIMSON, fontFamily:"monospace", letterSpacing:"0.16em", marginBottom:2 }}>{wDay.dodHalf?"DO OR DIE — HALF VOLUME TODAY (50 REPS PER MOVEMENT)":"DO OR DIE CIRCUIT — FULL VOLUME"}</div>
-                        <div style={{ fontSize:11, color:P["5A5C5E"] }}>{Object.values(dodChecked).filter(Boolean).length}/{DOD.length} completed{wDay.dodHalf?" · fatigue management day":" · 100-rep sets + push-up ladder"}{Object.values(dodChecked).filter(Boolean).length===DOD.length && " · ✓ COMPLETE"}</div>
+                        <div style={{ fontSize:9, color:CRIMSON, fontFamily:"monospace", letterSpacing:"0.16em", marginBottom:2 }}>{wDay.dodHalf?"☀ HOME · DO OR DIE — HALF VOLUME (50 REPS PER MOVEMENT)":"☀ HOME · DO OR DIE CIRCUIT — FULL VOLUME"}</div>
+                        <div style={{ fontSize:11, color:P["5A5C5E"] }}>{Object.values(dodChecked).filter(Boolean).length}/{DOD.length} completed{wDay.dodHalf?" · half volume before tonight's gym session":" · 100-rep sets + push-up ladder"}{Object.values(dodChecked).filter(Boolean).length===DOD.length && " · ✓ COMPLETE"}</div>
                       </div>
                       <span style={{ color:P["282A2C"], fontSize:18 }}>{showDOD?"−":"+"}</span>
                     </button>
@@ -1916,13 +2023,13 @@ export default function Zenkai() {
                         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))", gap:5 }}>
                           {wDay.doOrDie.map((ex,i)=>{
                             const done = dodChecked[i];
-                            const skipToday = ex.indexOf("Neck Curls")>=0 && (wDay.day==="Monday"||wDay.day==="Thursday");
+                            const skipToday = ex.indexOf("Neck Curls")>=0 && (wDay.id==="D4"||wDay.id==="D11");
                             return (
                               <div key={i} onClick={()=>{if(!skipToday)setDodChecked(p=>({...p,[i]:!p[i]}));}} style={{ display:"flex", alignItems:"center", gap:7, padding:"5px 0", borderBottom:`1px solid ${P["0E0F10"]}`, cursor:skipToday?"default":"pointer", opacity:skipToday?0.55:1 }}>
                                 <div style={{ width:15, height:15, borderRadius:3, border:`2px solid ${skipToday?P["1A1C1E"]:done?CRIMSON:P["242628"]}`, background:done&&!skipToday?CRIMSON:"transparent", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, transition:"all 0.15s" }}>
                                   {skipToday ? <span style={{ fontSize:7, color:P["343638"] }}>×</span> : done && <span style={{ fontSize:7, color:"#08080A", fontWeight:900 }}>✓</span>}
                                 </div>
-                                <span style={{ fontSize:11, color:skipToday?P["343638"]:done?P["343638"]:P["484A4C"], textDecoration:(done&&!skipToday)||skipToday?"line-through":"none" }}>{ex}{skipToday && <span style={{ fontSize:8, color:CRIMSON, fontFamily:"monospace", marginLeft:5 }}>SKIP — WEIGHTED NECK DAY</span>}</span>
+                                <span style={{ fontSize:11, color:skipToday?P["343638"]:done?P["343638"]:P["484A4C"], textDecoration:(done&&!skipToday)||skipToday?"line-through":"none" }}>{ex}{skipToday && <span style={{ fontSize:8, color:CRIMSON, fontFamily:"monospace", marginLeft:5 }}>SKIP — NECK 4-WAY TODAY</span>}</span>
                               </div>
                             );
                           })}
@@ -1937,7 +2044,51 @@ export default function Zenkai() {
                 )}
                 {wDay.circuitNote && <div style={{ padding:"10px 12px", background:wDay.color+"0A", border:`1px solid ${wDay.color}18`, borderRadius:6, marginBottom:14, fontSize:11, color:P["4A4C4E"] }}><span style={{ color:wDay.color, fontFamily:"monospace", fontSize:8, letterSpacing:"0.12em" }}>CIRCUIT  </span>{wDay.circuitNote}</div>}
 
-                {wDay.mobilityPhases ? (
+                  <div style={{ marginBottom:14 }}>
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:9 }}>
+                      <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace" }}>TWO SESSIONS</div>
+                      {activeWD===todayCycleIdx && <button onClick={()=>allSessionOn()} style={{ fontSize:8, color:wDay.color, background:"none", border:"none", cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>ALL ✓</button>}
+                    </div>
+                    <div style={{ overflowX:"auto" }}>
+                      <table style={{ width:"100%", borderCollapse:"collapse", minWidth:520 }}>
+                        <thead><tr style={{ borderBottom:`1px solid ${P["141516"]}` }}>{["✓","Exercise","Sets","Reps","Rest","Focus"].map(h=><th key={h} style={{ padding:"6px 7px", textAlign:"left", fontSize:8, color:P["242628"], fontFamily:"monospace", letterSpacing:"0.1em", fontWeight:400 }}>{h}</th>)}</tr></thead>
+                        <tbody>{wDay.exercises.map((ex,i)=>{
+                          const exKey = wDay.id + "-" + i;
+                          const exDone = exChecked[exKey];
+                          const rSec = restToSec(ex.rest);
+                          const newSession = i === 0 || wDay.exercises[i-1].s !== ex.s;
+                          return (
+                          <Fragment key={i}>
+                          {newSession && (
+                            <tr>
+                              <td colSpan={6} style={{ padding:"14px 7px 6px", fontSize:9, color:wDay.color, fontFamily:"monospace", letterSpacing:"0.16em" }}>
+                                {ex.s==="HM" ? "🏠 HOME · " + wDay.homeLabel.toUpperCase() : SESSION_LABEL[ex.s]}
+                                {activeWD===todayCycleIdx && <button onClick={()=>allSessionOn(ex.s)} style={{ marginLeft:12, fontSize:8, color:wDay.color, background:"none", border:"none", cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>ALL ✓</button>}
+                              </td>
+                            </tr>
+                          )}
+                          <tr style={{ borderBottom:`1px solid ${P["0D0E10"]}`, background:exDone?wDay.color+"08":"transparent" }}>
+                            <td style={{ padding:"9px 7px", verticalAlign:"top" }}>
+                              <div onClick={()=>setExChecked(p=>({...p,[exKey]:!p[exKey]}))} style={{ width:18, height:18, borderRadius:4, border:`2px solid ${exDone?wDay.color:P["242628"]}`, background:exDone?wDay.color:"transparent", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", transition:"all 0.15s" }}>
+                                {exDone && <span style={{ fontSize:8, color:"#08080A", fontWeight:900 }}>✓</span>}
+                              </div>
+                            </td>
+                            <td style={{ padding:"9px 7px", fontSize:11, color:exDone?P["484A4C"]:P["9A9890"], textDecoration:exDone?"line-through":"none" }}>{ex.name}</td>
+                            <td style={{ padding:"9px 7px", fontSize:12, color:wDay.color, fontFamily:"monospace", textAlign:"center" }}>{ex.sets}</td>
+                            <td style={{ padding:"9px 7px", fontSize:12, color:"#C8943A", fontFamily:"monospace" }}>{ex.reps}</td>
+                            <td style={{ padding:"9px 7px", fontSize:11, color:P["404244"], fontFamily:"monospace", whiteSpace:"nowrap" }}>
+                              {ex.rest}
+                              {rSec > 0 && <button onClick={()=>setTimer({sec:rSec,color:wDay.color})} style={{ display:"block", marginTop:4, padding:"3px 8px", borderRadius:4, background:wDay.color+"14", border:`1px solid ${wDay.color}25`, color:wDay.color, fontSize:8, cursor:"pointer", fontFamily:"monospace" }}>⏱ START</button>}
+                            </td>
+                            <td style={{ padding:"9px 7px", fontSize:10, color:P["343638"] }}>{ex.focus}</td>
+                          </tr>
+                          </Fragment>
+                          );
+                        })}</tbody>
+                      </table>
+                    </div>
+                  </div>
+                {wDay.mobilityPhases && (
                   <div style={{ marginBottom:14 }}>
                     <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace", marginBottom:4 }}>30-MIN MOBILITY PROTOCOL</div>
                     <div style={{ padding:"8px 12px", background:"#0A1E12", border:"1px solid #3A8F5C25", borderRadius:5, marginBottom:14, fontSize:11, color:"#3A6A4C" }}>Move through each phase in order with no rest between phases. Go at your own pace. Focus on breath and end-range control — not speed.</div>
@@ -1968,68 +2119,6 @@ export default function Zenkai() {
                         </div>
                       </div>
                     ))}
-                    <div style={{ marginTop:4 }}>
-                      <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace", marginBottom:9 }}>ADDITIONAL RECOVERY WORK</div>
-                      <div style={{ overflowX:"auto" }}>
-                        <table style={{ width:"100%", borderCollapse:"collapse", minWidth:400 }}>
-                          <thead><tr style={{ borderBottom:`1px solid ${P["141516"]}` }}>{["Movement","Sets","Duration","Rest","Focus"].map(h=><th key={h} style={{ padding:"6px 7px", textAlign:"left", fontSize:8, color:P["242628"], fontFamily:"monospace", letterSpacing:"0.1em", fontWeight:400 }}>{h}</th>)}</tr></thead>
-                          <tbody>{wDay.exercises.filter(ex=>!ex.name.startsWith("Phase")).map((ex,i)=>(
-                            <tr key={i} style={{ borderBottom:`1px solid ${P["0D0E10"]}` }}>
-                              <td style={{ padding:"9px 7px", fontSize:11, color:P["9A9890"] }}>{ex.name}</td>
-                              <td style={{ padding:"9px 7px", fontSize:12, color:wDay.color, fontFamily:"monospace", textAlign:"center" }}>{ex.sets}</td>
-                              <td style={{ padding:"9px 7px", fontSize:12, color:"#C8943A", fontFamily:"monospace" }}>{ex.reps}</td>
-                              <td style={{ padding:"9px 7px", fontSize:11, color:P["404244"], fontFamily:"monospace", whiteSpace:"nowrap" }}>{ex.rest}</td>
-                              <td style={{ padding:"9px 7px", fontSize:10, color:P["343638"] }}>{ex.focus}</td>
-                            </tr>
-                          ))}</tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ marginBottom:14 }}>
-                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:9 }}>
-                      <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace" }}>TWO SESSIONS</div>
-                      {activeWD===todayCycleIdx && <button onClick={()=>allSessionOn()} style={{ fontSize:8, color:wDay.color, background:"none", border:"none", cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>ALL ✓</button>}
-                    </div>
-                    <div style={{ overflowX:"auto" }}>
-                      <table style={{ width:"100%", borderCollapse:"collapse", minWidth:520 }}>
-                        <thead><tr style={{ borderBottom:`1px solid ${P["141516"]}` }}>{["✓","Exercise","Sets","Reps","Rest","Focus"].map(h=><th key={h} style={{ padding:"6px 7px", textAlign:"left", fontSize:8, color:P["242628"], fontFamily:"monospace", letterSpacing:"0.1em", fontWeight:400 }}>{h}</th>)}</tr></thead>
-                        <tbody>{wDay.exercises.map((ex,i)=>{
-                          const exKey = wDay.id + "-" + i;
-                          const exDone = exChecked[exKey];
-                          const rSec = restToSec(ex.rest);
-                          const newSession = i === 0 || wDay.exercises[i-1].s !== ex.s;
-                          return (
-                          <Fragment key={i}>
-                          {newSession && (
-                            <tr>
-                              <td colSpan={6} style={{ padding:"14px 7px 6px", fontSize:9, color:wDay.color, fontFamily:"monospace", letterSpacing:"0.16em" }}>
-                                {SESSION_LABEL[ex.s]}
-                                {activeWD===todayCycleIdx && <button onClick={()=>allSessionOn(ex.s)} style={{ marginLeft:12, fontSize:8, color:wDay.color, background:"none", border:"none", cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>ALL ✓</button>}
-                              </td>
-                            </tr>
-                          )}
-                          <tr style={{ borderBottom:`1px solid ${P["0D0E10"]}`, background:exDone?wDay.color+"08":"transparent" }}>
-                            <td style={{ padding:"9px 7px", verticalAlign:"top" }}>
-                              <div onClick={()=>setExChecked(p=>({...p,[exKey]:!p[exKey]}))} style={{ width:18, height:18, borderRadius:4, border:`2px solid ${exDone?wDay.color:P["242628"]}`, background:exDone?wDay.color:"transparent", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", transition:"all 0.15s" }}>
-                                {exDone && <span style={{ fontSize:8, color:"#08080A", fontWeight:900 }}>✓</span>}
-                              </div>
-                            </td>
-                            <td style={{ padding:"9px 7px", fontSize:11, color:exDone?P["484A4C"]:P["9A9890"], textDecoration:exDone?"line-through":"none" }}>{ex.name}</td>
-                            <td style={{ padding:"9px 7px", fontSize:12, color:wDay.color, fontFamily:"monospace", textAlign:"center" }}>{ex.sets}</td>
-                            <td style={{ padding:"9px 7px", fontSize:12, color:"#C8943A", fontFamily:"monospace" }}>{ex.reps}</td>
-                            <td style={{ padding:"9px 7px", fontSize:11, color:P["404244"], fontFamily:"monospace", whiteSpace:"nowrap" }}>
-                              {ex.rest}
-                              {rSec > 0 && <button onClick={()=>setTimer({sec:rSec,color:wDay.color})} style={{ display:"block", marginTop:4, padding:"3px 8px", borderRadius:4, background:wDay.color+"14", border:`1px solid ${wDay.color}25`, color:wDay.color, fontSize:8, cursor:"pointer", fontFamily:"monospace" }}>⏱ START</button>}
-                            </td>
-                            <td style={{ padding:"9px 7px", fontSize:10, color:P["343638"] }}>{ex.focus}</td>
-                          </tr>
-                          </Fragment>
-                          );
-                        })}</tbody>
-                      </table>
-                    </div>
                   </div>
                 )}
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:9 }}>
