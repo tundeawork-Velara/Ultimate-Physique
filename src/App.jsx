@@ -267,11 +267,13 @@ const homeDays = [
 
 // ─── 14-DAY SPARTAN SPLIT ───
 // Two sessions a day: AM at home, PM in the gym. Day 1 starts the cycle, Day 14 ends it, then it repeats.
+// Every day also carries a 3-exercise ab block (AB_PLAN at the bottom): one loaded trunk-flexion move for the upper rectus,
+// one pelvic-curl or anti-extension move for the lower rectus, one rotation, lateral or deep-core move for the obliques and transversus.
 // Replaces the old Mon-Sun weekDays. Do or Die (the 27-item home circuit) runs on every training morning:
 // full volume on D2/3/6/8/9/12, half volume on lower-body days (1/5/10/13) and interval days (4/11), off on D7/D14. Exercise prescriptions come straight from the 14-Day Spartan Split doc.
 const CYCLE_LEN = 14;
-const AM = "AM", PM = "PM";
-const SESSION_LABEL = { AM:"☀ MORNING · HOME", PM:"🌙 NIGHT · GYM" };
+const AM = "AM", PM = "PM", AB = "AB";
+const SESSION_LABEL = { AM:"☀ MORNING · HOME", PM:"🌙 NIGHT · GYM", AB:"🔥 ABS · 3 EXERCISES" };
 const x = (s, name, sets, reps, rest, focus) => ({ s, name, sets, reps, rest, focus });
 
 const PRIME = x(AM, "Prime: mobility + activation (2 rounds)", 2, "6 moves", "—",
@@ -457,6 +459,56 @@ const cycleDays = [
     exercises:EASY,
     nutrition:NUT_REC, suppNote:SUPP, muscleGroups:["Cardio","Hips","Hamstrings","Thoracic spine","Neck"] },
 ];
+
+// ─── AB BLOCK: 3 exercises on every day ───
+// Picked from surface-EMG work. Escamilla 2006 (Phys Ther): roll-outs and pikes, hanging knee-ups and the inclined reverse crunch gave the
+// highest upper and lower rectus and internal oblique output. ACE/San Diego State 2001: bicycle maneuver, captain's chair and ball crunch ranked
+// top 3 overall. Escamilla 2016 (Sports Health): side-position work beats supine work for obliques. Load matters: crunch activation rises with
+// external load (Phys Ther Sport 2009) and a band-loaded ball crunch beat the crunch machine (Sundstrup 2012). No exercise isolates one rectus
+// segment (J Athl Train 1993), so upper and lower rectus both get flexion work through different movements. Deep core work uses dead bugs with
+// a full exhale: abdominal hollowing recruits the big abdominals less than a posterior pelvic tilt (J Athl Train 2004).
+const ab = (name, sets, reps, rest, focus) => x(AB, name, sets, reps, rest, focus);
+const AB_EX = {
+  cableCrunch:  ab("Kneeling cable crunch", 3, "10-15", "60-90 sec", "Upper abs. Round the spine, ribs toward pelvis, hips fixed. Add load when you hit 15"),
+  declineCrunch:ab("Weighted decline crunch", 3, "10-15", "60-90 sec", "Upper abs. Plate on chest, 30 degree decline, curl up and hold 1 s. Add load each week"),
+  ballCrunch:   ab("Stability ball crunch, plate on chest", 3, "12-15", "60 sec", "Upper abs. Ball under the lower back for more range than a floor crunch"),
+  kneeRaise:    ab("Hanging knee raise, pelvic tilt", 3, "10-15", "60 sec", "Lower abs. Curl the pelvis up at the top, no swing. Straps help"),
+  chairRaise:   ab("Captain's chair knee raise", 3, "10-15", "60 sec", "Lower abs and obliques. Forearms on pads, back flat, curl the pelvis up. Easy on a tired grip"),
+  reverseCrunch:ab("Reverse crunch, 30 degree incline", 3, "12-15", "60 sec", "Lower abs. Head at the high end, lift hips toward ribs, 3 s lowering"),
+  abWheel:      ab("Ab wheel rollout", 3, "8-12", "90 sec", "Anti-extension, whole rectus. Ribs down, glutes tight, stop before the low back sags"),
+  bodySaw:      ab("Body saw (forearms, feet on sliders)", 3, "10-12", "60-90 sec", "Anti-extension, whole rectus. Slide back about 6 in, ribs down, no hip sag"),
+  bicycle:      ab("Bicycle crunch", 3, "20 total", "45 sec", "Obliques. Elbow to opposite knee, slow, shoulder blades stay off the floor"),
+  woodchop:     ab("Cable woodchop, high to low", 3, "10-12/side", "60 sec", "Obliques. Rotate from the ribs, hips square, arms long"),
+  sideBridge:   ab("Side bridge, top leg raised", 3, "20-30 s/side", "45 sec", "Obliques and deep core. Hips stacked, straight line from head to ankle"),
+  deadBug:      ab("Dead bug", 3, "8/side", "45 sec", "Deep core. Low back pressed into the floor, blow all the air out as the leg lowers"),
+};
+const AB_EASY = [
+  ab("Dead bug, slow", 2, "6/side", "30 sec", "Deep core. 3 s per rep, exhale fully, low back flat"),
+  ab("Reverse crunch, floor, slow", 2, "10", "30 sec", "Lower abs. Controlled curl, no swinging. Stop short of burn"),
+  ab("Side plank, knees bent is fine", 2, "20 s/side", "30 sec", "Obliques. Easy hold, hips high"),
+];
+const AB_PLAN = {
+  D1:  [AB_EX.cableCrunch, AB_EX.kneeRaise,    { ...AB_EX.deadBug, sets:2 }],
+  D2:  [AB_EX.declineCrunch, AB_EX.reverseCrunch, AB_EX.bicycle],
+  D3:  [AB_EX.ballCrunch, AB_EX.chairRaise,    AB_EX.sideBridge],
+  D4:  [AB_EX.deadBug, AB_EX.woodchop,         AB_EX.bicycle],
+  D5:  [AB_EX.cableCrunch, AB_EX.bodySaw,      AB_EX.sideBridge],
+  D6:  [AB_EX.ballCrunch, AB_EX.kneeRaise,     AB_EX.woodchop],
+  D7:  AB_EASY,
+  D8:  [AB_EX.cableCrunch, AB_EX.chairRaise,   AB_EX.bicycle],
+  D9:  [AB_EX.abWheel, AB_EX.woodchop,         { ...AB_EX.deadBug, sets:2 }],
+  D10: [AB_EX.declineCrunch, AB_EX.bodySaw,    AB_EX.sideBridge],
+  D11: [AB_EX.cableCrunch, AB_EX.reverseCrunch, AB_EX.woodchop],
+  D12: [AB_EX.declineCrunch, AB_EX.reverseCrunch, AB_EX.sideBridge],
+  D13: [AB_EX.ballCrunch, AB_EX.abWheel,       AB_EX.sideBridge],
+  D14: AB_EASY,
+};
+// D4, D9, D11 already carry a crunch, hanging raise or wheel in their own session, so their ab block fills the gaps instead of repeating it.
+cycleDays.forEach(d => {
+  d.ab = AB_PLAN[d.id];
+  d.abFirst = d.type === "Recovery";   // on easy days the ab work comes before the evening stretch
+  d.muscleGroups = [...new Set([...d.muscleGroups, "Abs", "Obliques"])];
+});
 
 const S = "sunday";
 
@@ -1033,7 +1085,9 @@ export default function Zenkai() {
     const base = cycleDays[i], h = homeDays[i % 7];
     const am = base.exercises.filter(e => e.s === AM), pm = base.exercises.filter(e => e.s === PM);
     const hm = h.exercises.filter(e => !e.name.startsWith("Phase")).map(e => ({ ...e, s:"HM" }));
-    return { ...base, exercises:[...am, ...hm, ...pm], mobilityPhases:h.mobilityPhases, circuitNote:h.circuitNote,
+    // 3-exercise ab block: after the gym session, or before the evening stretch on easy days
+    const exercises = base.abFirst ? [...am, ...hm, ...base.ab, ...pm] : [...am, ...hm, ...pm, ...base.ab];
+    return { ...base, exercises, mobilityPhases:h.mobilityPhases, circuitNote:h.circuitNote,
       homeLabel:h.day + ": " + h.type, nutrition:base.nutrition + " " + h.nutrition, suppNote:base.suppNote + " " + h.suppNote,
       muscleGroups:[...new Set([...base.muscleGroups, ...h.muscleGroups])] };
   };
@@ -1519,6 +1573,7 @@ export default function Zenkai() {
                   <div style={{ fontSize:13, color:P["EAE8E2"], marginBottom:5 }}>{todayWD.emoji} {todayWD.type}</div>
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>☀ AM home: {todayWD.am}{todayWD.doOrDie.length>0 ? " + Do or Die" + (todayWD.dodHalf ? " (half)" : "") : ""}{" + " + todayWD.homeLabel}</div>
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>🌙 PM gym: {todayWD.pm}</div>
+                  <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>🔥 Abs: {todayWD.ab.map(e=>e.name).join(" · ")}</div>
                 </div>
                 <span style={{ color:todayWD.color, fontSize:16 }}>→</span>
               </div>
@@ -2048,7 +2103,7 @@ export default function Zenkai() {
 
                   <div style={{ marginBottom:14 }}>
                     <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:9 }}>
-                      <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace" }}>TWO SESSIONS</div>
+                      <div style={{ fontSize:9, color:wDay.color, letterSpacing:"0.16em", fontFamily:"monospace" }}>TWO SESSIONS + ABS</div>
                       {activeWD===todayCycleIdx && <button onClick={()=>allSessionOn()} style={{ fontSize:8, color:wDay.color, background:"none", border:"none", cursor:"pointer", fontFamily:"monospace", letterSpacing:"0.1em" }}>ALL ✓</button>}
                     </div>
                     <div style={{ overflowX:"auto" }}>
