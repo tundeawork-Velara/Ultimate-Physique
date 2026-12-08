@@ -167,7 +167,7 @@ const PL = {
   "EAE8E2":"#16171B"
 };
 
-const DOD = ["100 Reverse Plank","100 Rear Delt Flys","100 Reverse Nordics","100 Side Plank Reach","100 Pistol Squats","Nordic Ham Curls 3×8 (slow neg)","100 Neck Curls/Ext","100 Reverse Curls","100 Ab Wheel","100 Curls (var)","100 Hip Bridges","100 Leg Raises","100 Tricep Ext","100 Flys","Standard PU × 30","100 Pike PU","Close-Grip PU × 25","Decline PU × 25","Explosive PU × 20","Diamond PU × 20","Incline PU × 20","Wide PU × 20","Incline sm × 20","Archer PU × 20","Tempo PU × 20","Pseudo Planche × 20","Close-Grip PU × 20"];
+const DOD = ["Explosive PU × 20","Archer PU × 20","Diamond PU × 20","Standard PU × 30","100 Pistol Squats","Nordic Ham Curls 3×8 (slow neg)","100 Ab Wheel","100 Side Plank Reach","100 Neck Curls/Ext"];
 
 // ─── ORIGINAL HOME WORKOUTS (Mon-Sun) ───
 // Kept as they were. Each calendar weekday's workout runs as a home block on top of that day's cycle session.
@@ -272,8 +272,8 @@ const homeDays = [
 // Replaces the old Mon-Sun weekDays. Do or Die (the 27-item home circuit) runs on every training morning:
 // full volume on D2/3/6/8/9/12, half volume on lower-body days (1/5/10/13) and interval days (4/11), off on D7/D14. Exercise prescriptions come straight from the 14-Day Spartan Split doc.
 const CYCLE_LEN = 14;
-const AM = "AM", PM = "PM", AB = "AB";
-const SESSION_LABEL = { AM:"☀ MORNING · HOME", PM:"🌙 NIGHT · GYM", AB:"🔥 ABS · 3 EXERCISES" };
+const AM = "AM", PM = "PM", AB = "AB", AA = "AA", PA = "PA";
+const SESSION_LABEL = { AM:"☀ MORNING · HOME", AA:"☀ MORNING · ATHLETIC BLOCK", PA:"🌙 NIGHT · POWER + ROTATION (BEFORE LIFTING)", PM:"🌙 NIGHT · GYM", AB:"🔥 ABS · 3 EXERCISES" };
 const x = (s, name, sets, reps, rest, focus) => ({ s, name, sets, reps, rest, focus });
 
 const PRIME = x(AM, "Prime: mobility + activation (2 rounds)", 2, "6 moves", "—",
@@ -509,6 +509,65 @@ cycleDays.forEach(d => {
   d.abFirst = d.type === "Recovery";   // on easy days the ab work comes before the evening stretch
   d.muscleGroups = [...new Set([...d.muscleGroups, "Abs", "Obliques"])];
 });
+
+// ─── DO OR DIE, TRIMMED ───
+// The original 27-item circuit is cut to the movements with the best case behind them (see DOD in the app for the kept list).
+// Kept: explosive, archer, diamond and standard push-ups; pistol squats; Nordic curls; ab wheel; side plank reach; neck curls/extensions.
+// Cut: 6 more push-up variants (redundant with the gym pressing), reverse plank, rear delt flys, reverse Nordics, curls, reverse curls,
+// tricep extensions, flys, hip bridges and leg raises (the gym split and the ab block already train those with heavier or better loading).
+// Two items run only on some days: Nordics on D1/D3/D9/D11 so they land 48 h apart and away from the gym Nordic days (D5/D13);
+// neck work on D2/D6/D8/D13 because D4/D11 already have the 4-way neck sets. Ab wheel and side plank skip the days the ab block already has them.
+const DOD_ONLY = { "Nordic Ham Curls 3×8 (slow neg)":["D1","D3","D9","D11"], "100 Neck Curls/Ext":["D2","D6","D8","D13"] };
+const DOD_SKIP = { "100 Ab Wheel":["D9","D11","D13"], "100 Side Plank Reach":["D3","D5","D10","D12","D13"] };
+cycleDays.forEach(d => {
+  if (d.doOrDie.length) d.doOrDie = DOD.filter(n => DOD_ONLY[n] ? DOD_ONLY[n].includes(d.id) : !(DOD_SKIP[n] || []).includes(d.id));
+});
+
+// ─── ATHLETIC BLOCKS: Mon-Sat, one before the home work in the morning and one before lifting at night ───
+// Together with the gym lifts (strength) and the Do or Die push-ups, pistols and wheel (calisthenics), each day covers balance, stability,
+// agility, rotational power and endurance. Power work goes first at night, when you are fresh. Endurance sits in the morning, hours away
+// from the lifting: concurrent training costs lower-body strength mostly when both happen in one session.
+// "q" tags the quality each row trains (used by the tests, not shown).
+const ath = (s, q, name, sets, reps, rest, focus) => ({ ...x(s, name, sets, reps, rest, focus), q });
+const aa = (q, ...r) => ath(AA, q, ...r), pa = (q, ...r) => ath(PA, q, ...r);
+const AA_EX = {
+  slRdl:    aa("balance",   "Single-leg RDL, bodyweight", 3, "8/leg", "45 sec", "Balance and hamstring control. Hips square, soft knee, 1 s pause at the bottom"),
+  starReach:aa("balance",   "Single-leg reach, 3 directions", 2, "5/leg", "30 sec", "Balance. Reach the free foot forward, to the side and back. Eyes closed on the last round"),
+  birdDog:  aa("stability", "Bird dog, 3 s hold", 3, "6/side", "45 sec", "Stability. Hips level, ribs down, reach long"),
+  shuffle:  aa("agility",   "Lateral line shuffles", 4, "20 s", "40 sec", "Agility. Hips low, quick feet, touch a line 3 m to each side"),
+  ladder:   aa("agility",   "Footwork ladder drills (tape grid)", 4, "20 s", "40 sec", "Agility. In-and-out, icky shuffle, lateral hops. Fast and light, eyes up"),
+  skater:   aa("agility",   "Skater hops, stick the landing", 3, "8/side", "45 sec", "Agility and balance. Bound sideways, hold each landing 1 s"),
+  shuttle:  aa("agility",   "5-10-5 shuttle", 5, "1 run", "60 sec", "Agility. Markers 5 m apart, touch each line, change direction low"),
+  rope:     aa("endurance", "Jump rope", 5, "2 min", "45 sec", "Endurance and footwork. Light bounces at a pace you can hold"),
+  shadow:   aa("endurance", "Shadow boxing rounds", 4, "3 min", "60 sec", "Endurance and rotation. Pivot from the hips, hands up, keep the feet moving"),
+};
+const PA_EX = {
+  rotThrow: pa("rotation",  "Medicine ball rotational throw, side-on to a wall", 3, "5/side", "60 sec", "Rotational power. 6-10 lb ball, load the back hip, rotate and throw hard"),
+  scoop:    pa("rotation",  "Medicine ball scoop toss", 3, "5/side", "60 sec", "Rotational power. Scoop low to high across the body, throw hard at the wall"),
+  broad:    pa("power",     "Broad jump, stick the landing", 3, "3", "90 sec", "Power. Swing the arms, jump far, hold the landing 2 s"),
+  slam:     pa("power",     "Medicine ball overhead slam", 3, "6", "60 sec", "Full-body power. Reach tall, slam through the floor"),
+  lateral:  pa("agility",   "Lateral bound, stick the landing", 3, "5/side", "60 sec", "Agility and power. Push off the outside leg, land soft on the other"),
+  hkPress:  pa("stability", "Half-kneeling cable press", 3, "8/side", "60 sec", "Stability. Resist the twist, ribs down, tall posture"),
+  pallof:   pa("stability", "Pallof press, 3 s hold", 3, "8/side", "60 sec", "Stability. Press out, hold, do not let the cable rotate you"),
+};
+const AA_PLAN = {
+  D1:[AA_EX.slRdl, AA_EX.skater, AA_EX.shadow],      D2:[AA_EX.starReach, AA_EX.shuffle, AA_EX.birdDog],
+  D3:[AA_EX.slRdl, AA_EX.ladder, AA_EX.rope],        D4:[AA_EX.starReach, AA_EX.shuttle, AA_EX.birdDog],
+  D5:[AA_EX.starReach, AA_EX.ladder, AA_EX.shadow],  D6:[AA_EX.slRdl, AA_EX.skater, AA_EX.birdDog],
+  D8:[AA_EX.starReach, AA_EX.shuffle, AA_EX.rope],   D9:[AA_EX.slRdl, AA_EX.shuttle, AA_EX.birdDog],
+  D10:[AA_EX.starReach, AA_EX.skater, AA_EX.shadow], D11:[AA_EX.starReach, AA_EX.ladder, AA_EX.birdDog],
+  D12:[AA_EX.slRdl, AA_EX.shuffle, AA_EX.birdDog],   D13:[AA_EX.starReach, AA_EX.shuttle, AA_EX.rope],
+};
+const PA_PLAN = {
+  D1:[PA_EX.rotThrow, PA_EX.broad, PA_EX.hkPress],   D2:[PA_EX.rotThrow, PA_EX.slam, PA_EX.pallof],
+  D3:[PA_EX.scoop, PA_EX.lateral, PA_EX.hkPress],    D4:[PA_EX.rotThrow, PA_EX.slam, PA_EX.lateral],
+  D5:[PA_EX.scoop, PA_EX.broad, PA_EX.pallof],       D6:[PA_EX.rotThrow, PA_EX.slam, PA_EX.hkPress],
+  D8:[PA_EX.rotThrow, PA_EX.lateral, PA_EX.hkPress], D9:[PA_EX.scoop, PA_EX.slam, PA_EX.pallof],
+  D10:[PA_EX.rotThrow, PA_EX.broad, PA_EX.hkPress],  D11:[PA_EX.rotThrow, PA_EX.slam, PA_EX.lateral],
+  D12:[PA_EX.scoop, PA_EX.slam, PA_EX.pallof],       D13:[PA_EX.rotThrow, PA_EX.lateral, PA_EX.hkPress],
+};
+// Sunday (D7, D14) stays an easy day: no athletic blocks.
+cycleDays.forEach(d => { d.aa = AA_PLAN[d.id] || []; d.pa = PA_PLAN[d.id] || []; });
 
 const S = "sunday";
 
@@ -1086,7 +1145,7 @@ export default function Zenkai() {
     const am = base.exercises.filter(e => e.s === AM), pm = base.exercises.filter(e => e.s === PM);
     const hm = h.exercises.filter(e => !e.name.startsWith("Phase")).map(e => ({ ...e, s:"HM" }));
     // 3-exercise ab block: after the gym session, or before the evening stretch on easy days
-    const exercises = base.abFirst ? [...am, ...hm, ...base.ab, ...pm] : [...am, ...hm, ...pm, ...base.ab];
+    const exercises = base.abFirst ? [...am, ...hm, ...base.ab, ...pm] : [...am, ...base.aa, ...hm, ...base.pa, ...pm, ...base.ab];
     return { ...base, exercises, mobilityPhases:h.mobilityPhases, circuitNote:h.circuitNote,
       homeLabel:h.day + ": " + h.type, nutrition:base.nutrition + " " + h.nutrition, suppNote:base.suppNote + " " + h.suppNote,
       muscleGroups:[...new Set([...base.muscleGroups, ...h.muscleGroups])] };
@@ -1573,6 +1632,8 @@ export default function Zenkai() {
                   <div style={{ fontSize:13, color:P["EAE8E2"], marginBottom:5 }}>{todayWD.emoji} {todayWD.type}</div>
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>☀ AM home: {todayWD.am}{todayWD.doOrDie.length>0 ? " + Do or Die" + (todayWD.dodHalf ? " (half)" : "") : ""}{" + " + todayWD.homeLabel}</div>
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>🌙 PM gym: {todayWD.pm}</div>
+                  {todayWD.aa.length>0 && <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>⚡ AM athletic: {todayWD.aa.map(e=>e.name).join(" · ")}</div>}
+                  {todayWD.pa.length>0 && <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>⚡ PM power: {todayWD.pa.map(e=>e.name).join(" · ")}</div>}
                   <div style={{ fontSize:10, color:P["5A5C5E"], lineHeight:1.6 }}>🔥 Abs: {todayWD.ab.map(e=>e.name).join(" · ")}</div>
                 </div>
                 <span style={{ color:todayWD.color, fontSize:16 }}>→</span>
@@ -2068,10 +2129,10 @@ export default function Zenkai() {
               <div style={{ padding:"18px 20px" }}>
                 {wDay.doOrDie.length>0 && (
                   <div style={{ marginBottom:18 }}>
-                    <button onClick={()=>setShowDOD(!showDOD)} style={{ width:"100%", padding:"11px 14px", background:P["0E0F11"], border:`1px solid ${Object.values(dodChecked).filter(Boolean).length===DOD.length?CRIMSON+"60":P["1A1C1E"]}`, boxShadow:Object.values(dodChecked).filter(Boolean).length===DOD.length?`0 0 14px ${CRIMSON}28`:"none", borderRadius:6, cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:showDOD?8:0, transition:"all 0.3s" }}>
+                    <button onClick={()=>setShowDOD(!showDOD)} style={{ width:"100%", padding:"11px 14px", background:P["0E0F11"], border:`1px solid ${Object.values(dodChecked).filter(Boolean).length===wDay.doOrDie.length?CRIMSON+"60":P["1A1C1E"]}`, boxShadow:Object.values(dodChecked).filter(Boolean).length===wDay.doOrDie.length?`0 0 14px ${CRIMSON}28`:"none", borderRadius:6, cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:showDOD?8:0, transition:"all 0.3s" }}>
                       <div style={{ textAlign:"left" }}>
                         <div style={{ fontSize:9, color:CRIMSON, fontFamily:"monospace", letterSpacing:"0.16em", marginBottom:2 }}>{wDay.dodHalf?"☀ HOME · DO OR DIE — HALF VOLUME (50 REPS PER MOVEMENT)":"☀ HOME · DO OR DIE CIRCUIT — FULL VOLUME"}</div>
-                        <div style={{ fontSize:11, color:P["5A5C5E"] }}>{Object.values(dodChecked).filter(Boolean).length}/{DOD.length} completed{wDay.dodHalf?" · half volume before tonight's gym session":" · 100-rep sets + push-up ladder"}{Object.values(dodChecked).filter(Boolean).length===DOD.length && " · ✓ COMPLETE"}</div>
+                        <div style={{ fontSize:11, color:P["5A5C5E"] }}>{Object.values(dodChecked).filter(Boolean).length}/{wDay.doOrDie.length} completed{wDay.dodHalf?" · half volume before tonight's gym session":" · power first, neck last"}{Object.values(dodChecked).filter(Boolean).length===wDay.doOrDie.length && " · ✓ COMPLETE"}</div>
                       </div>
                       <span style={{ color:P["282A2C"], fontSize:18 }}>{showDOD?"−":"+"}</span>
                     </button>
